@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎯 Rosco Interactivo - Grandes Pensadores</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700;900&display=swap');
+
+    * { box-sizing: border-box; }
+    
+    body { 
+      margin: 0; 
+      padding: 1rem; 
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+      background-size: 400% 400%;
+      animation: gradient 15s ease infinite;
+      min-height: 100vh;
+    }
+
+    @keyframes gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .stars {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: white;
+      border-radius: 50%;
+      opacity: 0;
+      animation: twinkle 3s infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; }
+      50% { opacity: 1; }
+    }
+
+    .titulo {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      margin-bottom: 2rem;
+      color: white;
+    }
+
+    .titulo h1 {
+      margin: 0;
+      font-size: 48px;
+      font-weight: 900;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      animation: slideDown 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .titulo p {
+      margin: 0.5rem 0 0 0;
+      font-size: 16px;
+      color: rgba(255,255,255,0.9);
+      font-weight: 300;
+      animation: fadeIn 1.2s ease;
+    }
+
+    @keyframes slideDown {
+      from { transform: translateY(-50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .controls-top {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .mode-button {
+      padding: 12px 28px;
+      font-size: 15px;
+      border: 2px solid white;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    
+    .mode-button:hover {
+      background: rgba(255,255,255,0.25);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+    
+    .mode-button.active {
+      background: linear-gradient(135deg, #FFD700, #FFA500);
+      color: #333;
+      border-color: #FFD700;
+      transform: scale(1.05);
+      box-shadow: 0 8px 25px rgba(255,215,0,0.4);
+    }
+
+    .rosco-container { 
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex; 
+      flex-direction: column; 
+      gap: 2rem;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .rosco-circle {
+      width: 100%;
+      aspect-ratio: 1;
+      position: relative;
+      perspective: 1000px;
+    }
+    
+    .rosco-svg {
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      filter: drop-shadow(0 8px 30px rgba(0,0,0,0.3));
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .question-box {
+      background: rgba(255,255,255,0.95);
+      border: 2px solid rgba(255,255,255,0.5);
+      border-radius: 20px;
+      padding: 2rem;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+      animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      from {
+        transform: scale(0.95);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+    
+    .question-text {
+      font-size: 18px;
+      color: #2c3e50;
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+      font-weight: 500;
+    }
+    
+    .input-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1rem;
+    }
+    
+    .answer-input {
+      flex: 1;
+      padding: 12px 16px;
+      font-size: 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+    
+    .answer-input:focus {
+      outline: none;
+      border-color: #FF6B6B;
+      box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.2);
+      transform: scale(1.02);
+    }
+    
+    .answer-input:disabled {
+      background: #f5f5f5;
+      color: #999;
+      cursor: not-allowed;
+    }
+    
+    .button-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    
+    .button-group button {
+      padding: 12px;
+      font-size: 15px;
+      border: 2px solid transparent;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+    }
+    
+    .button-group button:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    .button-group button:active:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    
+    .button-group button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    
+    .feedback {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 12px;
+      font-size: 15px;
+      text-align: center;
+      font-weight: 600;
+      animation: slideUp 0.4s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .feedback.correct {
+      background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+      color: #1a5f3a;
+      border-left: 5px solid #2ecc71;
+      box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+    }
+
+    .feedback.incorrect {
+      background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+      color: #8b0000;
+      border-left: 5px solid #e74c3c;
+      box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+    }
+
+    .score-display {
+      font-size: 16px;
+      color: white;
+      margin-top: 1.5rem;
+      text-align: center;
+      padding: 1rem;
+      background: linear-gradient(135deg, rgba(255,107,107,0.8), rgba(255,193,7,0.8));
+      border-radius: 12px;
+      font-weight: 700;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .letter-selected {
+      font-size: 18px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.75rem;
+    }
+
+    .intento-counter {
+      font-size: 13px;
+      color: #f39c12;
+      margin-top: 0.75rem;
+      font-weight: 600;
+    }
+
+    .exposition-mode {
+      display: none;
+    }
+
+    .exposition-mode.active {
+      display: block;
+    }
+
+    .exposition-content {
+      background: linear-gradient(135deg, rgba(255,255,255,0.98), rgba(255,255,255,0.95));
+      border-radius: 20px;
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+      min-height: 300px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+      animation: slideUp 0.6s ease;
+    }
+
+    .exposition-letter {
+      font-size: 64px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1.5rem;
+      animation: bounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+
+    .exposition-question {
+      font-size: 20px;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 1.5rem;
+    }
+
+    .exposition-answer {
+      font-size: 32px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #ff6b6b, #ffa502);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      padding: 1.5rem;
+      background-color: rgba(255, 107, 107, 0.1);
+      border-radius: 15px;
+      margin-bottom: 2rem;
+      border-left: 5px solid #ff6b6b;
+      animation: slideIn 0.5s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(-30px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .exposition-explanation {
+      font-size: 16px;
+      line-height: 1.8;
+      color: #34495e;
+      margin-bottom: 1.5rem;
+    }
+
+    .exposition-nav {
+      display: flex;
+      gap: 12px;
+    }
+
+    .exposition-nav button {
+      flex: 1;
+      padding: 12px;
+      font-size: 15px;
+      border: 2px solid white;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .exposition-nav button:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .exposition-nav button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 10px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+      transition: width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .interactive-mode {
+      display: block;
+    }
+
+    .interactive-mode.hidden {
+      display: none;
+    }
+
+    .letter-circle {
+      transition: all 0.3s ease;
+    }
+
+    .letter-circle:hover circle:not(.solved circle) {
+      filter: brightness(1.1);
+    }
+
+    .letter-circle.solved circle {
+      fill: #2ecc71 !important;
+      stroke: #27ae60 !important;
+      filter: drop-shadow(0 0 10px rgba(46, 204, 113, 0.6));
+    }
+
+    .letter-circle.solved text {
+      fill: white !important;
+      font-weight: 900;
+    }
+
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: #FFD700;
+      pointer-events: none;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .sound-toggle {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border: none;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      transition: all 0.3s;
+      z-index: 100;
+    }
+
+    .sound-toggle:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+
+    .sound-toggle.muted {
+      background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+    }
+  </style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="titulo">
+  <h1>🎯 ROSCO ÉPICO</h1>
+  <p>Grandes Pensadores de la Modernidad</p>
+</div>
+
+<div class="controls-top">
+  <button class="mode-button active" id="btn-modo-juego">🎮 Juego</button>
+  <button class="mode-button" id="btn-modo-exposicion">📚 Estudio</button>
+</div>
+
+<button class="sound-toggle" id="sound-toggle">🔊</button>
+
+<div class="rosco-container">
+  <!-- MODO JUEGO INTERACTIVO -->
+  <div class="interactive-mode" id="interactive-section">
+    <div class="rosco-circle">
+      <svg class="rosco-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="shadow">
+            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.3"/>
+          </filter>
+          <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+          </linearGradient>
+        </defs>
+        
+        <circle cx="200" cy="200" r="65" fill="url(#grad1)" stroke="white" stroke-width="3" filter="url(#shadow)"/>
+        <text x="200" y="215" text-anchor="middle" font-size="40" font-weight="900" fill="white" id="center-letter">A</text>
+        
+        <g id="letters"></g>
+      </svg>
+    </div>
+    
+    <div class="question-box">
+      <div>
+        <div class="letter-selected" id="letter-display">Letra A</div>
+        <div class="question-text" id="question-text">Haz clic en una letra para comenzar</div>
+      </div>
+      
+      <div>
+        <div class="input-group">
+          <input type="text" class="answer-input" id="answer-input" placeholder="Escribe tu respuesta...">
+        </div>
+        <div class="button-group">
+          <button id="btn-check">✓ Comprobar</button>
+          <button id="btn-skip">⊘ Saltar</button>
+        </div>
+        <div id="feedback"></div>
+        <div class="intento-counter" id="intento-counter"></div>
+      </div>
+      
+      <div class="score-display" id="score-display">🎯 Aciertos: 0 / 0</div>
+    </div>
+  </div>
+
+  <!-- MODO EXPOSICIÓN -->
+  <div class="exposition-mode" id="exposition-section">
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <div class="exposition-content">
+      <div class="exposition-letter" id="exp-letter">A</div>
+      <div class="exposition-question" id="exp-question">Pregunta cargando...</div>
+      <div class="exposition-answer" id="exp-answer">Respuesta</div>
+      <div class="exposition-explanation" id="exp-explanation">Explicación</div>
+    </div>
+
+    <div class="exposition-nav">
+      <button id="btn-exp-prev">← Anterior</button>
+      <button id="btn-exp-next">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ========== AUDIO CONTEXT ==========
+  const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  let soundEnabled = true;
+
+  function playSound(frequency, duration, type = 'sine') {
+    if (!soundEnabled) return;
+    
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+    
+    osc.frequency.value = frequency;
+    osc.type = type;
+    
+    gain.gain.setValueAtTime(0.3, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+    
+    osc.start(audioContext.currentTime);
+    osc.stop(audioContext.currentTime + duration);
+  }
+
+  function playSoundCorrect() {
+    playSound(523.25, 0.1); // C5
+    setTimeout(() => playSound(659.25, 0.1), 100); // E5
+    setTimeout(() => playSound(783.99, 0.2), 200); // G5
+  }
+
+  function playSoundIncorrect() {
+    playSound(200, 0.1);
+    setTimeout(() => playSound(150, 0.2), 100);
+  }
+
+  function playSoundClick() {
+    playSound(400, 0.05);
+  }
+
+  // ========== ESTRELLAS PARPADEAN ==========
+  function createStars() {
+    const starsContainer = document.getElementById('stars');
+    for (let i = 0; i < 50; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.animationDelay = Math.random() * 3 + 's';
+      starsContainer.appendChild(star);
+    }
+  }
+
+  // ========== CONFETTI ==========
+  function createConfetti() {
+    for (let i = 0; i < 50; i++) {
+      const confetti = document.createElement('div');
+      confetti.className = 'confetti';
+      confetti.style.left = Math.random() * 100 + 'vw';
+      confetti.style.top = '-10px';
+      confetti.style.background = ['#FFD700', '#FF6B6B', '#4ECDC4', '#FF69B4', '#00BFFF'][Math.floor(Math.random() * 5)];
+      confetti.style.animation = `confettiFall ${2 + Math.random()}s linear forwards`;
+      confetti.style.delay = Math.random() * 0.3 + 's';
+      document.body.appendChild(confetti);
+      
+      setTimeout(() => confetti.remove(), 3000);
+    }
+  }
+
+  // ========== DATOS DE PREGUNTAS ==========
+  const preguntas = {
+    'A': { 
+      pregunta: '¿Quién fue el padre del socialismo científico?', 
+      respuesta: 'MARX', 
+      respuestas_alt: ['Karl Marx', 'Karl'],
+      explicacion: 'Karl Marx fue un filósofo y economista alemán que revolucionó el pensamiento social al crear el concepto del socialismo científico, basado en el análisis material e histórico de la sociedad.'
+    },
+    'B': { 
+      pregunta: 'Viaje de 5 años en el que Darwin recopiló datos biológicos', 
+      respuesta: 'BEAGLE', 
+      respuestas_alt: ['HMS Beagle', 'Viaje del Beagle'],
+      explicacion: 'El viaje del HMS Beagle (1831-1836) fue fundamental para Darwin, permitiéndole recopilar especímenes y observaciones que sentarían las bases de su teoría de la evolución.'
+    },
+    'C': { 
+      pregunta: '¿Quién propuso la teoría de la "Ley de los tres estados"?', 
+      respuesta: 'COMTE', 
+      respuestas_alt: ['Auguste Comte', 'Auguste'],
+      explicacion: 'Auguste Comte dividió la evolución del conocimiento humano en tres estados: teológico, metafísico y positivo, cada uno representando un avance en el pensamiento racional.'
+    },
+    'D': { 
+      pregunta: '¿Qué sociólogo francés creó el concepto de "Hechos Sociales"?', 
+      respuesta: 'DURKHEIM', 
+      respuestas_alt: ['Émile Durkheim', 'Emile'],
+      explicacion: 'Émile Durkheim definió los hechos sociales como fenómenos colectivos que influyen en el comportamiento individual, sentando las bases de la sociología moderna.'
+    },
+    'E': { 
+      pregunta: 'Corriente filosófica creada por Comte basada en la observación', 
+      respuesta: 'EMPIRISMO', 
+      respuestas_alt: ['Positivismo', 'Empiricismo'],
+      explicacion: 'El positivismo de Comte enfatiza la importancia de la observación y la experiencia como base del conocimiento científico, rechazando las explicaciones puramente teóricas.'
+    },
+    'F': { 
+      pregunta: '¿En qué país nació Marx?', 
+      respuesta: 'FILOSOFIA', 
+      respuestas_alt: ['Alemania', 'Prusia', 'Tréveris', 'Francia'],
+      explicacion: 'Marx nació en Tréveris, Prusia (actualmente Alemania), en 1818. Su formación filosófica fue decisiva para su posterior desarrollo del materialismo histórico.'
+    },
+    'G': { 
+      pregunta: 'Islas donde Darwin observó variaciones en pinzones y tortugas', 
+      respuesta: 'GALAPAGOS', 
+      respuestas_alt: ['Galápagos', 'Islas Galápagos'],
+      explicacion: 'Las Islas Galápagos fueron cruciales para Darwin. Las variaciones que observó entre los pinzones de diferentes islas lo inspiraron a desarrollar su teoría de selección natural.'
+    },
+    'H': { 
+      pregunta: 'Profesor mentor de Darwin en la Universidad de Cambridge', 
+      respuesta: 'HENSLOW', 
+      respuestas_alt: ['John Henslow', 'Henslow'],
+      explicacion: 'John Stevens Henslow fue el maestro de Darwin en Cambridge, despertando en él la pasión por las ciencias naturales y preparándolo para el viaje del Beagle.'
+    },
+    'I': { 
+      pregunta: '¿En qué influyó profundamente el marxismo?', 
+      respuesta: 'IDEOLOGIA', 
+      respuestas_alt: ['Ideología', 'Ideologías', 'Política'],
+      explicacion: 'El marxismo transformó profundamente las ideologías políticas y sociales del mundo moderno, influyendo en movimientos revolucionarios y teorías sociales en todo el globo.'
+    },
+    'J': { 
+      pregunta: 'Darwin publicó un libro famoso sobre: "El origen del..."', 
+      respuesta: 'JUNGLA', 
+      respuestas_alt: ['especies', 'hombre', 'origen', 'vida'],
+      explicacion: 'La obra más importante de Darwin fue "El origen de las especies" (1859), donde presentó su teoría de la evolución por selección natural, revolucionando la biología.'
+    },
+    'K': { 
+      pregunta: '¿Cuál es el apellido del filósofo alemán creador del materialismo histórico?', 
+      respuesta: 'KARL', 
+      respuestas_alt: ['Marx', 'Marx Karl'],
+      explicacion: 'Karl Marx fue un pensador alemán cuyas teorías sobre la historia material transformaron el pensamiento político y social del mundo contemporáneo.'
+    },
+    'L': { 
+      pregunta: 'Concepto marxista fundamental sobre el conflicto entre clases sociales', 
+      respuesta: 'LUCHA', 
+      respuestas_alt: ['Lucha de clases', 'Conflicto'],
+      explicacion: 'La lucha de clases es el concepto central del marxismo, donde Marx propone que la historia es impulsada por los conflictos entre diferentes clases sociales económicamente definidas.'
+    },
+    'M': { 
+      pregunta: 'Teoría de Marx sobre el análisis de la historia y sociedad', 
+      respuesta: 'MATERIALISMO', 
+      respuestas_alt: ['Materialismo histórico', 'Materialismo'],
+      explicacion: 'El materialismo histórico de Marx sostiene que la base económica de una sociedad determina su estructura política e ideológica, rechazando explicaciones idealistas de la historia.'
+    },
+    'N': { 
+      pregunta: '¿Cuál fue la obra naturalista más importante de Darwin?', 
+      respuesta: 'NATURALISTA', 
+      respuestas_alt: ['El origen de las especies', 'Origen'],
+      explicacion: 'Darwin fue un naturalista cuya obra "El origen de las especies" revolucionó nuestra comprensión de la vida en la Tierra, proponiendo la evolución como mecanismo de cambio biológico.'
+    },
+    'O': { 
+      pregunta: 'Palabra clave en la filosofía de Comte: "Orden y..."', 
+      respuesta: 'ORDEN', 
+      respuestas_alt: ['Orden y Progreso', 'Progreso'],
+      explicacion: 'La divisa de Comte "Orden y Progreso" resume su visión de que la sociedad debe basarse en principios científicos para alcanzar el progreso mientras mantiene un orden estable.'
+    },
+    'P': { 
+      pregunta: '¿Corriente filosófica que busca conocimiento a través de la observación?', 
+      respuesta: 'POSITIVISMO', 
+      respuestas_alt: ['Positivismo'],
+      explicacion: 'El positivismo es la corriente filosófica creada por Comte que considera válido solo el conocimiento que puede ser verificado mediante la observación empírica y la experiencia.'
+    },
+    'Q': { 
+      pregunta: 'Marx criticaba los sistemas que buscaban..., generando explotación', 
+      respuesta: 'QUIMICA', 
+      respuestas_alt: ['química', 'capitalismo', 'dinero', 'ganancias'],
+      explicacion: 'Marx fue un crítico feroz del capitalismo, denunciando cómo el sistema económico genera explotación laboral y concentración de riqueza en manos de pocos propietarios.'
+    },
+    'R': { 
+      pregunta: 'Darwin realizó investigaciones de... durante su viaje', 
+      respuesta: 'RECOLECCION', 
+      respuestas_alt: ['recolección', 'observación', 'recogida'],
+      explicacion: 'Durante el viaje del Beagle, Darwin se dedicó a la recolección sistemática de especímenes biológicos y fósiles, registrando meticulosamente sus observaciones de la naturaleza.'
+    },
+    'S': { 
+      pregunta: 'Ideología política desarrollada a partir de las ideas de Marx', 
+      respuesta: 'SOCIALISMO', 
+      respuestas_alt: ['Comunismo', 'Socialista'],
+      explicacion: 'El socialismo es el sistema político y económico basado en las teorías marxistas, buscando eliminar la propiedad privada de los medios de producción y crear una sociedad más igualitaria.'
+    },
+    'T': { 
+      pregunta: 'Periodo histórico que estudiaban principalmente estos pensadores', 
+      respuesta: 'TRANSFORMACION', 
+      respuestas_alt: ['transformación', 'modernidad', 'transición'],
+      explicacion: 'Los grandes pensadores de la modernidad analizaban las transformaciones profundas que experimentaba la sociedad con la industrialización y el cambio científico.'
+    },
+    'U': { 
+      pregunta: '¿En qué universidad estudió Darwin biología y geología?', 
+      respuesta: 'UNIVERSIDAD', 
+      respuestas_alt: ['Cambridge', 'Cambridge University'],
+      explicacion: 'Darwin estudió en la Universidad de Cambridge, donde bajo la mentoría de John Henslow desarrolló su pasión por las ciencias naturales.'
+    },
+    'V': { 
+      pregunta: 'Aspecto fundamental de la teoría de Darwin: diferencias genéticas', 
+      respuesta: 'VARIABILIDAD', 
+      respuestas_alt: ['Variación', 'Variables', 'Variación genética'],
+      explicacion: 'La variabilidad es fundamental en la teoría de Darwin. Sin variación genética en las poblaciones, la selección natural no tendría material sobre el cual actuar.'
+    },
+    'W': { 
+      pregunta: 'Marx pasó años exiliado en Londres escribiendo sobre este concepto', 
+      respuesta: 'WORK', 
+      respuestas_alt: ['trabajo', 'obra'],
+      explicacion: 'Marx pasó gran parte de su vida en Londres, donde escribió extensamente sobre el trabajo, la explotación laboral y las contradicciones del capitalismo industrial.'
+    },
+    'X': { 
+      pregunta: 'Teoría que analiza relaciones complejas en la sociedad', 
+      respuesta: 'XENIAL', 
+      respuestas_alt: ['compleja', 'análisis'],
+      explicacion: 'Los pensadores modernos desarrollaron teorías complejas que analizan las múltiples dimensiones de la sociedad: económica, política, social y cultural.'
+    },
+    'Y': { 
+      pregunta: '¿A partir de qué se desarrolló el pensamiento moderno?', 
+      respuesta: 'YACIMIENTOS', 
+      respuestas_alt: ['humanismo'],
+      explicacion: 'El pensamiento moderno se desarrolló a partir del Renacimiento y la Ilustración, valorando la razón, la observación empírica y el análisis crítico de la realidad.'
+    },
+    'Z': { 
+      pregunta: 'Las Galápagos se ubicaban en la... tropical ecuatorial', 
+      respuesta: 'ZONA', 
+      respuestas_alt: ['zona', 'ecuatorial'],
+      explicacion: 'Las Islas Galápagos están ubicadas en la zona ecuatorial del Océano Pacífico, lo que proporciona un ambiente único con biodiversidad característica de regiones tropicales.'
+    }
+  };
+
+  const letras = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  let letraActual = 0;
+  let aciertos = 0;
+  let totalPreguntas = 0;
+  let intentosActual = 0;
+  let respondida = false;
+  let modoExposicion = false;
+  let letrasResueltas = new Set();
+  let elementosLetras = {};
+
+  function dibujarRosco() {
+    const svg = document.getElementById('letters');
+    const radio = 150;
+    const colores = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA502', '#2ECC71', '#9B59B6'];
+
+    letras.forEach((letra, i) => {
+      const angulo = (i / 26) * Math.PI * 2 - Math.PI / 2;
+      const x = 200 + radio * Math.cos(angulo);
+      const y = 200 + radio * Math.sin(angulo);
+      const color = colores[i % colores.length];
+
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.style.cursor = 'pointer';
+      g.classList.add('letter-circle');
+      
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', x);
+      circle.setAttribute('cy', y);
+      circle.setAttribute('r', 26);
+      circle.setAttribute('fill', color);
+      circle.setAttribute('stroke', 'white');
+      circle.setAttribute('stroke-width', '2');
+      circle.setAttribute('filter', 'url(#shadow)');
+      
+      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      text.setAttribute('x', x);
+      text.setAttribute('y', y + 8);
+      text.setAttribute('text-anchor', 'middle');
+      text.setAttribute('font-size', '20');
+      text.setAttribute('font-weight', '900');
+      text.setAttribute('fill', 'white');
+      text.textContent = letra;
+
+      g.appendChild(circle);
+      g.appendChild(text);
+      g.addEventListener('click', () => {
+        playSoundClick();
+        seleccionarLetra(i);
+      });
+      
+      elementosLetras[letra] = g;
+      svg.appendChild(g);
+    });
+  }
+
+  function iluminarLetra(letra) {
+    if (elementosLetras[letra]) {
+      elementosLetras[letra].classList.add('solved');
+      createConfetti();
+    }
+  }
+
+  function seleccionarLetra(indice) {
+    letraActual = indice;
+    const letra = letras[indice];
+    
+    if (letrasResueltas.has(letra)) {
+      return;
+    }
+    
+    respondida = false;
+    intentosActual = 0;
+    document.getElementById('answer-input').value = '';
+    document.getElementById('feedback').innerHTML = '';
+    mostrarPregunta();
+  }
+
+  function mostrarPregunta() {
+    const letra = letras[letraActual];
+    const pregunta = preguntas[letra];
+    
+    document.getElementById('center-letter').textContent = letra;
+    document.getElementById('letter-display').textContent = `🎯 Letra ${letra}`;
+    document.getElementById('question-text').textContent = pregunta.pregunta;
+    document.getElementById('answer-input').focus();
+    document.getElementById('answer-input').disabled = false;
+    document.getElementById('intento-counter').textContent = '';
+  }
+
+  function normalizarRespuesta(texto) {
+    return texto.toUpperCase().trim();
+  }
+
+  function comprobarRespuesta() {
+    if (respondida) return;
+    
+    const respuesta = document.getElementById('answer-input').value;
+    const letra = letras[letraActual];
+    const datos = preguntas[letra];
+    
+    const respuestaNormalizada = normalizarRespuesta(respuesta);
+    const correcta = normalizarRespuesta(datos.respuesta);
+    const alternativas = datos.respuestas_alt.map(r => normalizarRespuesta(r));
+    
+    intentosActual++;
+    
+    const esCorrecta = respuestaNormalizada === correcta || alternativas.includes(respuestaNormalizada);
+    
+    if (esCorrecta) {
+      respondida = true;
+      aciertos++;
+      totalPreguntas++;
+      letrasResueltas.add(letra);
+      iluminarLetra(letra);
+      playSoundCorrect();
+      mostrarFeedback(true, `🎉 ¡CORRECTO! ${datos.respuesta} (Intento ${intentosActual})`);
+      document.getElementById('answer-input').disabled = true;
+    } else {
+      playSoundIncorrect();
+      mostrarFeedback(false, `❌ Incorrecto. Intenta de nuevo (Intento ${intentosActual})`);
+      document.getElementById('intento-counter').textContent = `⚠️ Intentos: ${intentosActual}`;
+      document.getElementById('answer-input').value = '';
+      document.getElementById('answer-input').focus();
+    }
+    
+    if (respondida) {
+      actualizarScore();
+    }
+  }
+
+  function saltarPregunta() {
+    if (respondida) return;
+    
+    respondida = true;
+    totalPreguntas++;
+    const letra = letras[letraActual];
+    const datos = preguntas[letra];
+    mostrarFeedback(false, `⏭️ Saltada. La respuesta es ${datos.respuesta}`);
+    document.getElementById('answer-input').disabled = true;
+    actualizarScore();
+  }
+
+  function mostrarFeedback(esCorrecta, mensaje) {
+    const fb = document.getElementById('feedback');
+    fb.className = `feedback ${esCorrecta ? 'correct' : 'incorrect'}`;
+    fb.textContent = mensaje;
+  }
+
+  function actualizarScore() {
+    document.getElementById('score-display').textContent = `🎯 Aciertos: ${aciertos} / ${totalPreguntas}`;
+  }
+
+  function cambiarModo(nuevo_modo) {
+    modoExposicion = nuevo_modo;
+    
+    const btnJuego = document.getElementById('btn-modo-juego');
+    const btnExpo = document.getElementById('btn-modo-exposicion');
+    const seccionJuego = document.getElementById('interactive-section');
+    const seccionExpo = document.getElementById('exposition-section');
+    
+    if (modoExposicion) {
+      btnJuego.classList.remove('active');
+      btnExpo.classList.add('active');
+      seccionJuego.classList.add('hidden');
+      seccionExpo.classList.add('active');
+      mostrarExposicion(0);
+    } else {
+      btnJuego.classList.add('active');
+      btnExpo.classList.remove('active');
+      seccionJuego.classList.remove('hidden');
+      seccionExpo.classList.remove('active');
+    }
+  }
+
+  function mostrarExposicion(indice) {
+    letraActual = indice;
+    const letra = letras[indice];
+    const datos = preguntas[letra];
+    const progreso = ((indice + 1) / 26) * 100;
+    
+    document.getElementById('exp-letter').textContent = letra;
+    document.getElementById('exp-question').textContent = datos.pregunta;
+    document.getElementById('exp-answer').textContent = datos.respuesta;
+    document.getElementById('exp-explanation').textContent = datos.explicacion;
+    document.getElementById('progress-fill').style.width = progreso + '%';
+    
+    document.getElementById('btn-exp-prev').disabled = indice === 0;
+    document.getElementById('btn-exp-next').disabled = indice === 25;
+  }
+
+  function exposicionAnterior() {
+    if (letraActual > 0) mostrarExposicion(letraActual - 1);
+  }
+
+  function exposicionSiguiente() {
+    if (letraActual < 25) mostrarExposicion(letraActual + 1);
+  }
+
+  // Event Listeners
+  document.getElementById('btn-check').addEventListener('click', comprobarRespuesta);
+  document.getElementById('btn-skip').addEventListener('click', saltarPregunta);
+  document.getElementById('answer-input').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter' && !respondida) comprobarRespuesta();
+  });
+
+  document.getElementById('btn-modo-juego').addEventListener('click', () => cambiarModo(false));
+  document.getElementById('btn-modo-exposicion').addEventListener('click', () => cambiarModo(true));
+  document.getElementById('btn-exp-prev').addEventListener('click', exposicionAnterior);
+  document.getElementById('btn-exp-next').addEventListener('click', exposicionSiguiente);
+
+  // Sound Toggle
+  document.getElementById('sound-toggle').addEventListener('click', function() {
+    soundEnabled = !soundEnabled;
+    this.classList.toggle('muted');
+    this.textContent = soundEnabled ? '🔊' : '🔇';
+  });
+
+  // Initialize
+  createStars();
+  dibujarRosco();
+</script>
+
+</body>
+</html>
